@@ -1,0 +1,26 @@
+# 依赖与打包临时产物（dist/lura.js 与 dist/lura.d.ts 为单文件 ESM 与类型声明构建真源，保留跟踪）
+node_modules/
+*.tgz
+pack-out/
+coverage/
+.npm/
+npm-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+*.tsbuildinfo
+
+# 严禁将专有社区运行库或原生二进制提交至 Apache-2.0 源代码仓库（见 RUNTIME_LICENSE.md）
+*.so
+*.so.*
+*.dll
+*.dylib
+*.pyd
+*.exe
+
+# 本地环境与编辑器临时文件
+.env
+.env.*
+.DS_Store
+Thumbs.db
+*.swp
+*~

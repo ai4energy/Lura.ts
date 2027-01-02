@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ai4Energy Lura.ts · 浏览器零构建原生 ESM 交互工作台</title>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --card: #ffffff;
+      --border: #d8e1ec;
+      --ink: #172334;
+      --muted: #5a6b82;
+      --brand: #0f5da8;
+      --brand-soft: #eaf3fc;
+      --ok: #157347;
+      --warn: #b45309;
+      --err: #b42318;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.55;
+    }
+    header {
+      background: #0d233a;
+      color: #fff;
+      padding: 18px 24px;
+      border-bottom: 3px solid var(--brand);
+    }
+    header h1 { margin: 0 0 6px; font-size: 20px; }
+    header p { margin: 0; font-size: 13px; color: #c7d6e8; }
+    main {
+      max-width: 1240px;
+      margin: 20px auto 36px;
+      padding: 0 18px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+      gap: 18px;
+    }
+    section.card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 1px 3px rgba(13, 35, 58, 0.05);
+    }
+    section.card.wide { grid-column: 1 / -1; }
+    h2 { margin: 0; font-size: 16px; color: var(--brand); }
+    .hint { font-size: 12px; color: var(--muted); margin: 0; }
+    .grid-form {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+    }
+    label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); }
+    input, select {
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 7px 9px;
+      font-size: 13px;
+      color: var(--ink);
+      background: #fff;
+    }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    button {
+      border: 1px solid var(--brand);
+      background: var(--brand);
+      color: #fff;
+      border-radius: 6px;
+      padding: 7px 12px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    button.secondary { background: #fff; color: var(--brand); }
+    button.danger { border-color: var(--err); background: #fff; color: var(--err); }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    pre {
+      margin: 0;
+      padding: 12px;
+      border-radius: 8px;
+      background: #0f172a;
+      color: #e2e8f0;
+      font-family: var(--mono);
+      font-size: 12px;
+      overflow: auto;
+      max-height: 300px;
+      white-space: pre;
+    }
+    .status {
+      font-size: 12px;
+      padding: 7px 10px;
+      border-radius: 6px;
+      background: var(--brand-soft);
+      color: var(--brand);
+    }
+    .status.ok { background: #e8f5ee; color: var(--ok); }
+    .status.err { background: #fdecec; color: var(--err); }
+    .badge-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .badge {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--brand-soft);
+      color: var(--brand);
+      border: 1px solid #c5ddf5;
+    }
+    footer {
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      padding: 0 18px 28px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Ai4Energy Lura.ts · 浏览器零构建原生 ESM 交互示例</h1>
+    <p>
+      直接通过 <code>&lt;script type="module"&gt;</code> 加载 <code>../dist/lura.js</code>（零打包、零外链 CDN），演示声明式 ESML v3.0.1 建模、标准组件库检索与 3NF 布局 JSON 导出。
+    </p>
+  </header>
+
+  <main>
+    <!-- 面板 1：声明式建模与规范导出 -->
+    <section class="card">
+      <h2>1. 声明式建模与 ESML-T / XML 导出</h2>
+      <p class="hint">修改参数实时触发 Dim8 量纲推导与规范源码生成；可选填入远端 <code>ESML_SERVER_URL</code> 测试 <code>/v1/jobs</code> 求解。</p>
+      <div class="grid-form">
+        <label>入口压力 P_in（MPa）<input id="p-in" type="number" step="0.1" value="1.2" /></label>
+        <label>管段压降 dP（kPa）<input id="dp" type="number" step="10" value="150" /></label>
+        <label>出口初值 P_out（MPa）<input id="p-out" type="number" step="0.1" value="1.0" /></label>
+        <label>远端求解地址（可选）<input id="remote-host" type="text" placeholder="https://solve.ai4energy.cn" /></label>
+      </div>
+      <div class="actions">
+        <button id="btn-gen-esml">刷新 ESML-T</button>
+        <button id="btn-gen-xml" class="secondary">查看规范 XML</button>
+        <button id="btn-dl-esml" class="secondary">下载 .esml</button>
+        <button id="btn-remote-solve">提交远端求解</button>
+        <button id="btn-cancel-solve" class="danger" disabled>取消请求</button>
+      </div>
+      <div id="model-status" class="status">就绪：等待生成或远端求解。</div>
+      <pre id="model-output"></pre>
+    </section>
+
+    <!-- 面板 2：标准组件库加载与 Studio 适配 -->
+    <section class="card">
+      <h2>2. 标准组件库检索与 Studio 适配</h2>
+      <p class="hint">从同源自托管路径 <code>/library</code> 加载 <code>catalog.json</code>、<code>visual-vocab.v2.json</code> 与域级 <code>visual-3nf.json</code>。</p>
+      <div class="grid-form">
+        <label>检索关键词<input id="lib-query" type="text" value="冷水机组" /></label>
+        <label>学科过滤
+          <select id="lib-discipline">
+            <option value="">全部学科</option>
+            <option value="hvac" selected>hvac（建筑暖通）</option>
+            <option value="core">core（核心域）</option>
+            <option value="energy">energy（热能动力）</option>
+            <option value="electric">electric（电力系统）</option>
+            <option value="chemical">chemical（化工过程）</option>
+          </select>
+        </label>
+        <label>命中组件<select id="lib-select"></select></label>
+      </div>
+      <div class="actions">
+        <button id="btn-lib-search">检索标准库</button>
+        <button id="btn-lib-load" class="secondary">加载选中组件并适配 Studio</button>
+      </div>
+      <div id="lib-status" class="status">点击“检索标准库”从 /library 读取组件目录。</div>
+      <div id="lib-badges" class="badge-row"></div>
+      <pre id="lib-output"></pre>
+    </section>
+
+    <!-- 面板 3：3NF 画布拓扑组装与布局导出 -->
+    <section class="card wide">
+      <h2>3. 3NF 画布拓扑组装与端口校验（esml-studio-layout/3nf/v3.0）</h2>
+      <p class="hint">将已加载的 <code>StudioCatalogEntry</code> 注入 <code>Project</code>，实时校验端口连接合法性并导出与物理方程解耦的 3NF 独立布局 JSON。</p>
+      <div class="actions">
+        <button id="btn-build-3nf">组装示例冷站 3NF 拓扑</button>
+        <button id="btn-dl-3nf" class="secondary">下载 layout.3nf.json</button>
+      </div>
+      <div id="proj-status" class="status">点击按钮自动加载冷水机组 + 分层蓄热水箱并输出 3NF 布局 JSON。</div>
+      <pre id="proj-output"></pre>
+    </section>
+  </main>
+
+  <footer>
+    Ai4Energy · 数智能源研究组（西安交通大学 绿色氢电全国重点实验室 / 新能源科学技术与工程学院）｜ 开源协议：Apache-2.0（前端） / RUNTIME_LICENSE.md（运行库）
+  </footer>
+
+  <script type="module">
+    import {
+      ESML_V3_NS,
+      LuraLibrary,
+      Model,
+      Project,
+      toStudioCatalogEntry,
+    } from "../dist/lura.js";
+
+    const $ = (id) => document.getElementById(id);
+    const lib = new LuraLibrary("/library");
+    let activeController = null;
+    let lastLayoutJson = null;
+
+    function buildCurrentModel() {
+      const pIn = Number($("p-in").value);
+      const dP = Number($("dp").value);
+      const pOut = Number($("p-out").value);
+      return new Model("BrowserHeaterBalance")
+        .param("P_in", pIn, "MPa")
+        .param("dP", dP, "kPa")
+        .var("P_out", pOut, { unit: "MPa", lb: 0.05 })
+        .equation("P_out = P_in - dP")
+        .task({ name: "design_point", kind: "steady" });
+    }
+
+    function setStatus(id, text, kind = "") {
+      const el = $(id);
+      el.textContent = text;
+      el.className = kind ? `status ${kind}` : "status";
+    }
+
+    function triggerDownload(filename, text, mime) {
+      const blob = new Blob([text], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function renderEsml() {
+      const m = buildCurrentModel();
+      const esml = m.toEsml();
+      $("model-output").textContent = esml;
+      setStatus("model-status", `已生成 ESML-T（模式：${m.inferMode()}，官方命名空间：${ESML_V3_NS}）。`, "ok");
+    }
+
+    function renderXml() {
+      const m = buildCurrentModel();
+      const xml = m.toXml();
+      $("model-output").textContent = xml;
+      setStatus("model-status", `已生成规范 ESML v3.0.1 XML（含 xmlns="${ESML_V3_NS}"）。`, "ok");
+    }
+
+    $("btn-gen-esml").addEventListener("click", renderEsml);
+    $("btn-gen-xml").addEventListener("click", renderXml);
+    $("btn-dl-esml").addEventListener("click", () => {
+      triggerDownload("BrowserHeaterBalance.esml", buildCurrentModel().toEsml(), "text/plain;charset=utf-8");
+    });
+
+    $("btn-remote-solve").addEventListener("click", async () => {
+      const host = $("remote-host").value.trim();
+      if (!host) {
+        setStatus("model-status", "请先填写远端 ESML_SERVER_URL 地址（例如 https://solve.ai4energy.cn）。", "err");
+        return;
+      }
+      activeController = new AbortController();
+      $("btn-cancel-solve").disabled = false;
+      setStatus("model-status", `正在向 ${host}/v1/jobs 提交求解任务...`);
+      try {
+        const res = await buildCurrentModel().solve({
+          host,
+          task: "design_point",
+          timeoutMs: 30000,
+          signal: activeController.signal,
+        });
+        $("model-output").textContent = JSON.stringify(res, null, 2);
+        setStatus("model-status", `远端求解完成：jobId=${res.jobId ?? "(同步返回)"}`, "ok");
+      } catch (err) {
+        setStatus("model-status", `求解中断或失败：${err instanceof Error ? err.message : String(err)}`, "err");
+      } finally {
+        activeController = null;
+        $("btn-cancel-solve").disabled = true;
+      }
+    });
+
+    $("btn-cancel-solve").addEventListener("click", () => {
+      if (activeController) activeController.abort();
+    });
+
+    async function searchLibrary() {
+      const query = $("lib-query").value.trim();
+      const discipline = $("lib-discipline").value;
+      setStatus("lib-status", "正在检索 /library/catalog.json ...");
+      try {
+        const hits = await lib.search(query, {
+          ...(discipline ? { discipline } : {}),
+          tier: "community",
+        });
+        const sel = $("lib-select");
+        sel.innerHTML = "";
+        for (const h of hits) {
+          const opt = document.createElement("option");
+          opt.value = h.component_id;
+          opt.textContent = `${h.display_name || h.model_name} (${h.component_id})`;
+          sel.appendChild(opt);
+        }
+        setStatus("lib-status", `检索完成：命中 ${hits.length} 个社区组件。`, hits.length > 0 ? "ok" : "err");
+        if (hits.length > 0) await loadSelectedComponent();
+      } catch (err) {
+        setStatus(
+          "lib-status",
+          `标准库加载失败：${err instanceof Error ? err.message : String(err)}（请通过 node examples/03_browser_preview_server.mjs 启动预览）`,
+          "err",
+        );
+      }
+    }
+
+    async function loadSelectedComponent() {
+      const cid = $("lib-select").value;
+      if (!cid) return;
+      setStatus("lib-status", `正在加载组件 ${cid} ...`);
+      try {
+        const comp = await lib.load(cid);
+        const entry = toStudioCatalogEntry(comp);
+        const badges = $("lib-badges");
+        badges.innerHTML = "";
+        for (const text of [
+          `分类：${entry.category}`,
+          `主工质：${entry.medium}`,
+          `图标：${entry.icon_key}`,
+          `端口数：${entry.ports.length}`,
+          `参数数：${Object.keys(entry.defaultParams).length}`,
+          `任务数：${entry.tasks.length}`,
+        ]) {
+          const span = document.createElement("span");
+          span.className = "badge";
+          span.textContent = text;
+          badges.appendChild(span);
+        }
+        $("lib-output").textContent = JSON.stringify(
+          {
+            component_id: entry.component_id,
+            name: entry.name,
+            category: entry.category,
+            medium: entry.medium,
+            icon_key: entry.icon_key,
+            default_size: entry.default_size,
+            ports: entry.ports,
+            badges: entry.badges,
+            defaultParams: entry.defaultParams,
+          },
+          null,
+          2,
+        );
+        setStatus("lib-status", `已加载并适配组件：${entry.name}`, "ok");
+      } catch (err) {
+        setStatus("lib-status", `组件加载失败：${err instanceof Error ? err.message : String(err)}`, "err");
+      }
+    }
+
+    $("btn-lib-search").addEventListener("click", searchLibrary);
+    $("btn-lib-load").addEventListener("click", loadSelectedComponent);
+    $("lib-select").addEventListener("change", loadSelectedComponent);
+
+    $("btn-build-3nf").addEventListener("click", async () => {
+      setStatus("proj-status", "正在构建冷水机组 + 蓄热水箱 3NF 画布布局...");
+      try {
+        const chillerId = "06-buildings-hvac/hvac/electric-eir:ElectricEirChiller";
+        const tankId = "06-buildings-hvac/hvac/stratified-thermal-storage-tank:StratifiedHotWaterTank";
+        const [c1, c2] = await Promise.all([lib.load(chillerId), lib.load(tankId)]);
+        const e1 = toStudioCatalogEntry(c1);
+        const e2 = toStudioCatalogEntry(c2);
+        const catalogByKind = { [e1.kind]: e1, [e2.kind]: e2 };
+
+        const proj = new Project("BrowserHvacLoop", {
+          title: "浏览器冷站与分层蓄能 3NF 拓扑",
+          templateId: "browser-hvac-demo",
+          industry: "建筑暖通与综合能源",
+        })
+          .addNode({
+            id: "chiller_1",
+            kind: e1.kind,
+            tag: "CH-01",
+            label: e1.shortDesc,
+            x: 168,
+            y: 192,
+            params: { q_evap_nom: e1.defaultParams.q_evap_nom?.value ?? 700000, cop_nom: e1.defaultParams.cop_nom?.value ?? 5.8 },
+          })
+          .addNode({
+            id: "tank_1",
+            kind: e2.kind,
+            tag: "ST-01",
+            label: e2.shortDesc,
+            x: 456,
+            y: 192,
+            params: { mFlowNet: e2.defaultParams.mFlowNet?.value ?? 0.8 },
+          })
+          .connect("chiller_1.chw_out", "tank_1.bot_cold", "water", catalogByKind)
+          .connect("tank_1.supply_out", "chiller_1.chw_in", "water", catalogByKind)
+          .connect("chiller_1.bad_port", "tank_1.bot_cold", "water", catalogByKind);
+
+        lastLayoutJson = proj.toLayoutJson(catalogByKind);
+        $("proj-output").textContent = JSON.stringify(lastLayoutJson, null, 2);
+        setStatus(
+          "proj-status",
+          `3NF 布局导出完成：schema=${lastLayoutJson.schema}，节点 ${lastLayoutJson.nodes.length} 个，合法连线 ${lastLayoutJson.edges.length} 条（非法端口已自动过滤）。`,
+          "ok",
+        );
+      } catch (err) {
+        setStatus("proj-status", `构建 3NF 布局失败：${err instanceof Error ? err.message : String(err)}`, "err");
+      }
+    });
+
+    $("btn-dl-3nf").addEventListener("click", () => {
+      if (!lastLayoutJson) {
+        setStatus("proj-status", "请先点击“组装示例冷站 3NF 拓扑”生成布局 JSON。", "err");
+        return;
+      }
+      triggerDownload("BrowserHvacLoop.layout.3nf.json", JSON.stringify(lastLayoutJson, null, 2), "application/json;charset=utf-8");
+    });
+
+    // 首次进入自动渲染默认 ESML-T 并加载标准库目录
+    renderEsml();
+    searchLibrary();
+  </script>
+</body>
+</html>

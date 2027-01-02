@@ -1,0 +1,66 @@
+{
+  "name": "@ai4energy/lura",
+  "version": "0.1.0",
+  "description": "Ai4Energy ESML v3.0.1 能源系统建模语言的零依赖 TypeScript / JavaScript 建模库（支持 Node.js、ESML Studio、Vue 与 React）",
+  "author": {
+    "name": "Ai4Energy · 数智能源研究组（西安交通大学 绿色氢电全国重点实验室 / 新能源科学技术与工程学院）",
+    "email": "mingtao@xjtu.edu.cn",
+    "url": "https://www.ai4energy.cn"
+  },
+  "license": "Apache-2.0",
+  "homepage": "https://www.ai4energy.cn/esml/v3/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ai4energy/Lura.ts.git"
+  },
+  "bugs": {
+    "url": "https://github.com/ai4energy/Lura.ts/issues"
+  },
+  "keywords": [
+    "ai4energy",
+    "esml",
+    "lura",
+    "energy-systems",
+    "modeling",
+    "simulation",
+    "optimization",
+    "typescript",
+    "esm"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/lura.js",
+  "module": "./dist/lura.js",
+  "types": "./dist/lura.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/lura.d.ts",
+      "import": "./dist/lura.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist/lura.js",
+    "dist/lura.d.ts",
+    "src/index.ts",
+    "src/library.ts",
+    "LICENSE",
+    "NOTICE",
+    "RUNTIME_LICENSE.md",
+    "README.md"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/",
+    "provenance": true
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test test/lura.test.ts",
+    "prepublishOnly": "npm run build && npm test",
+    "pack:check": "npm run build && npm pack --dry-run"
+  },
+  "engines": {
+    "node": ">=22.6"
+  }
+}
